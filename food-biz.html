@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://fembcorwitkgtkuzelxd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Pef0_WBXJSJYESyNCeV9mA_75_Yj704";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Biz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  .modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #151525;
+  color: #ffffff;
+  width: 100%;
+  max-width: 450px;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #8b5cf6;
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  color: #c4a7ff;
+}
+
+.modal-content label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 5px;
+}
+
+.modal-content input,
+.modal-content select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:#f4f0e8;font-family:Arial,sans-serif}
+header{padding:18px 22px;background:#11182b;border-bottom:1px solid #34304d;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:bold;color:#ffd45c}
+nav{width:220px;background:#11182b;position:fixed;top:65px;bottom:0;padding:18px;overflow:auto}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#ddd;border:0;padding:14px;margin:4px 0;border-radius:8px;cursor:pointer;font-size:15px}
+nav button:hover,nav button.active{background:#33215a;color:#ffd45c}
+main{margin-left:220px;padding:25px}
+h1{color:#ffd45c}
+.card{background:#151d31;border:1px solid #33304b;border-radius:12px;padding:20px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.stat{font-size:27px;color:#ffc64c;font-weight:bold;margin-top:10px}
+input,select{background:#0d1424;color:white;border:1px solid #494263;padding:12px;border-radius:7px;margin:5px;max-width:100%}
+button.action{background:#f2a33a;color:#17111b;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;cursor:pointer;margin:5px}
+button.secondary{background:#38265d;color:#fff;border:0;border-radius:7px;padding:10px;cursor:pointer;margin:4px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #34364a;text-align:left}
+.tag{color:#ffd45c}
+.section{display:none}.section.active{display:block}
+.table-grid,.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}
+.table-card,.dish-card{background:#1b2439;border:1px solid #51416e;border-radius:12px;padding:16px;text-align:center}
+.qr{background:white;padding:10px;display:inline-block;margin:10px auto;min-height:120px;min-width:120px}
+.qr img{margin:auto}
+.small{font-size:12px;color:#aaa}
+.customer{background:#fff8eb;color:#28202b;min-height:100vh}
+.customer header{background:#251b38;color:white}
+.customer .logo{color:#ffd45c}
+.customer main{margin:0 auto;max-width:1000px;padding:20px}
+.customer h1,.customer h2{color:#38245b}
+.customer .dish-card{background:white;color:#28202b;border:1px solid #e6d9c6;text-align:left}
+.customer .dish-card h3{margin-top:5px}
+.customer .price{color:#a04d12;font-weight:bold}
+.customer .card{background:white;color:#28202b;border:1px solid #e6d9c6}
+.customer input,.customer select{background:white;color:#222;border:1px solid #cbbda9}
+.customer button.secondary{background:#38265d}
+.customer .tag{color:#72502a}
+.customer .action{background:#ed9d32}
+.customer .small{color:#756d64}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ddd;padding:10px 0}
+@media(max-width:650px){nav{position:static;width:100%;display:flex;overflow-x:auto;padding:5px;bottom:auto}nav button{min-width:120px;text-align:center}main{margin:0;padding:14px}header{padding:14px}}
+#dishPhoto {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  margin: 12px 0 !important;
+  padding: 10px !important;
+  color: white !important;
+  background: #252545 !important;
+  border: 1px solid #8b5cf6 !important;
+  border-radius: 8px !important;
+}
+</style>
+</head>
+<body>
+<header><div class="logo">🍽 FOOD BIZ</div><div id="headerText">Restaurant Management</div></header>
+<nav id="adminNav">
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('billing',this)">💳 Billing</button>
+<button onclick="show('setup',this)">Restaurant Setup</button>
+<button onclick="show('menu',this)">Menu Management</button>
+<button onclick="show('tables',this)">Tables & QR</button>
+<button onclick="show('orders',this)">Orders</button>
+<button onclick="show('kitchen',this)">Kitchen</button>
+<button onclick="show('waiter',this)">Waiter</button>
+<button onclick="coming()">Waiter</button>
+<button onclick="coming()">Staff</button>
+<button onclick="coming()">Reports</button>
+</nav>
+<main id="adminMain">
+<section id="dashboard" class="section active">
+<h1>Dashboard</h1>
+<div class="cards">
+<div class="card">Total Tables<div class="stat" id="dashTables">0</div></div>
+<div class="card">Menu Items<div class="stat" id="dashDishes">0</div></div>
+<div class="card">Restaurant<div class="stat" id="dashName" style="font-size:18px">Not Set</div></div>
+</div>
+<div class="card"><h2>Welcome to Food Biz!</h2><p>Your restaurant management workspace.</p><p class="small">Local demo: data is saved in this browser.</p></div>
+</section>
+<section id="billing" class="section">
+  <h1>💳 Billing System</h1>
+
+  <div class="card">
+    <h2>Customer Bills</h2>
+    <p>Yahan customer ke alag-alag bills dikhenge.</p>
+    <div id="billingList">
+      <p>No bills available yet.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Payment Summary</h2>
+    <p>Cash Collection: ₹<span id="cashTotal">0</span></p>
+    <p>UPI Collection: ₹<span id="upiTotal">0</span></p>
+    <p>Pending Payment: ₹<span id="pendingTotal">0</span></p>
+  </div>
+</section>
+<section id="setup" class="section">
+<h1>Restaurant Setup</h1>
+<div class="card">
+<h3>Business Information</h3>
+<input id="restaurantName" placeholder="Restaurant Name">
+<input id="ownerName" placeholder="Owner Name">
+<input id="phone" placeholder="Mobile Number">
+<select id="businessType">
+<option>Restaurant</option><option>Cafe</option><option>Dhaba</option><option>Fast Food</option><option>Bakery</option><option>Cloud Kitchen</option><option>Sweet Shop</option><option>Food Truck</option><option>Family Restaurant</option>
+</select>
+<br><button class="action" onclick="saveSetup()">Save Restaurant Details</button>
+</div>
+</section>
+
+<section id="menu" class="section">
+  <h1>Menu Management</h1>
+
+  <div class="card">
+    <h3>Add Menu Item</h3>
+
+    <input id="dishName" placeholder="Dish Name">
+    <input id="dishPrice" type="number" placeholder="Price ₹">
+
+    <label for="dishPhoto" style="display:block; color:white; margin:12px 0;">
+      Upload Dish Photo
+    </label>
+    <input id="dishPhoto" type="file" accept="image/*"
+      style="display:block; width:100%; margin:10px 0;">
+
+    <input id="dishCategory" placeholder="Category">
+
+    <select id="dishType">
+      <option>Veg</option>
+      <option>Non-Veg</option>
+      <option>Egg</option>
+    </select>
+
+    <select id="dishAvailable">
+      <option>Available</option>
+      <option>Out of Stock</option>
+    </select>
+
+    <br>
+    <button class="action" onclick="addDish()">Add Dish</button>
+  </div>
+
+  <div class="card">
+    <h3>Your Menu</h3>
+    <div id="dishList"></div>
+  </div>
+
+  <div id="editDishModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2>Edit Menu Item</h2>
+
+      <label>Dish Name</label>
+      <input id="editDishName" placeholder="Dish Name">
+
+      <label>Price (₹)</label>
+      <input id="editDishPrice" type="number" placeholder="Price">
+
+      <label>Category</label>
+      <input id="editDishCategory" placeholder="Category">
+
+      <label>Food Type</label>
+      <select id="editDishType">
+        <option value="veg">Veg</option>
+        <option value="nonveg">Non-Veg</option>
+        <option value="egg">Egg</option>
+      </select>
+
+      <label>Availability</label>
+      <select id="editDishAvailable">
+        <option value="Available">Available</option>
+        <option value="Out of Stock">Out of Stock</option>
+      </select>
+
+      <br><br>
+      <button class="action" onclick="saveDishChanges()">Save Changes</button>
+      <button class="secondary" onclick="closeDishModal()">Cancel</button>
+    </div>
+  </div>
+</section>
+<section id="tables" class="section">
+<h1>Tables & QR Management</h1>
+<div class="card">
+<h3>Add New Table</h3>
+<input id="newTableName" placeholder="Table name e.g. Table 01">
+<button class="action" onclick="addTable()">+ Add Table</button>
+<p class="small">Har table ka apna unique QR code banega.</p>
+</div>
+<div class="cards">
+<div class="card">Total Tables<div class="stat" id="totalTables">0</div></div>
+<div class="card">Available<div class="stat" id="availableTables">0</div></div>
+<div class="card">Occupied<div class="stat" id="occupiedTables">0</div></div>
+</div>
+<div class="table-grid" id="tableGrid"></div>
+</section>
+<section id="orders" class="section">
+<h1>Restaurant Orders</h1>
+<div class="card">
+<h3>All Orders</h3>
+<div id="allOrders">No orders yet.</div>
+</div>
+</section>
+</section>
+
+<section id="tables" class="section">
+<h1>Tables & QR Management</h1>
+<div class="card">
+<h3>Add New Table</h3>
+<input id="newTableName" placeholder="Table name e.g. Table 01">
+<button class="action" onclick="addTable()">+ Add Table</button>
+<p class="small">Har table ka apna unique QR code banega.</p>
+</div>
+<div class="cards">
+<div class="card">Total Tables<div class="stat" id="totalTables">0</div></div>
+<div class="card">Available<div class="stat" id="availableTables">0</div></div>
+<div class="card">Occupied<div class="stat" id="occupiedTables">0</div></div>
+</div>
+<div class="table-grid" id="tableGrid"></div>
+</section>
+<section id="orders" class="section">
+<h1>Restaurant Orders</h1>
+<div class="card">
+<h3>All Orders</h3>
+<div id="allOrders">No orders yet.</div>
+</div>
+</section>
+
+<section id="kitchen" class="section">
+<h1>Kitchen Dashboard</h1>
+<div id="kitchenOrders" class="cards"></div>
+</section>
+<section id="waiter" class="section">
+<h1>Waiter Dashboard</h1>
+<div class="card">
+<h3>Restaurant Orders</h3>
+<div id="waiterOrders">No orders yet.</div>
+</div>
+</section>
+</main>
+
+<section id="customerPage" style="display:none">
+<header><div class="logo">🍽 FOOD BIZ</div><div id="customerRestaurant">Restaurant Menu</div></header>
+<main>
+<div class="card">
+<h1 id="customerTitle">Welcome!</h1>
+<p id="customerTable"></p>
+<p>Apni pasand ka khana chuniye aur cart mein add kijiye.</p>
+</div>
+<h2>Our Menu</h2>
+<div id="customerMenu" class="menu-grid"></div>
+<div class="card">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems">Cart is empty.</div>
+<h3 id="cartTotal">Total: ₹0</h3>
+<button class="action" onclick="placeDemoOrder()">Submit Demo Order</button>
+<p class="small">Demo only: order abhi restaurant ke server ya kitchen ko nahi bheja jaata.</p>
+<div id="orderMessage"></div>
+</div>
+</main>
+</section>
+
+<script>
+const getData=(key,defaultValue)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(defaultValue));
+let tables=getData('fb_tables',[]);
+let dishes=getData('fb_dishes',[]);
+let setup=getData('fb_setup',{});
+let cart={};
+
+function saveAll(){
+localStorage.setItem('fb_tables',JSON.stringify(tables));
+localStorage.setItem('fb_dishes',JSON.stringify(dishes));
+localStorage.setItem('fb_setup',JSON.stringify(setup));
+updateDashboard();
+}
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+if(id==='tables')renderTables();
+if(id==='orders'||id==='kitchen'||id==='waiter')renderOrders();
+if(id==='billing')renderBilling();
+}
+function renderBilling(){
+let orders=getData('fb_orders',[]);
+let box=document.getElementById('billingList');
+if(!box)return;
+
+if(!orders.length){
+box.innerHTML='<p>No bills available yet.</p>';
+document.getElementById('cashTotal').textContent='0';
+document.getElementById('upiTotal').textContent='0';
+document.getElementById('pendingTotal').textContent='0';
+return;
+}
+
+let cash=0,upi=0,pending=0;
+box.innerHTML='';
+
+orders.slice().reverse().forEach(o=>{
+let items=o.items.map(i=>escapeHTML(i.name)+' × '+i.qty+' — ₹'+(i.price*i.qty)).join('<br>');
+if(o.paid)cash+=Number(o.total)||0;
+else pending+=Number(o.total)||0;
+
+let card=document.createElement('div');
+card.className='card';
+card.innerHTML=
+'<h3>Bill #'+o.id+'</h3>'+
+'<p>Table: '+escapeHTML(o.table)+'</p>'+
+'<p>'+items+'</p>'+
+'<h3>Total: ₹'+o.total+'</h3>'+
+'<p>Payment: '+(o.paid?'Paid (Cash)':'Unpaid')+'</p>';
+
+box.appendChild(card);
+});
+
+document.getElementById('cashTotal').textContent=cash;
+document.getElementById('upiTotal').textContent=upi;
+document.getElementById('pendingTotal').textContent=pending;
+}
+function coming(){alert('This module will be added in the next development phase.');}
+function saveSetup(){
+setup={name:document.getElementById('restaurantName').value,owner:document.getElementById('ownerName').value,phone:document.getElementById('phone').value,type:document.getElementById('businessType').value};
+saveAll();alert('Restaurant details saved!');
+}
+async function addDish() {
+  let name = document.getElementById('dishName').value.trim();
+  let price = Number(document.getElementById('dishPrice').value);
+  let category = document.getElementById('dishCategory').value.trim() || 'General';
+  let type = document.getElementById('dishType').value.toLowerCase().replace('-', '');
+  let available = document.getElementById('dishAvailable').value === 'Available';
+
+  if (!name || price <= 0) {
+    alert('Dish name aur valid price bhariye.');
+    return;
+  }
+
+  
+  const restaurantId = localStorage.getItem('fb_restaurant_id');
+const photoFile = document.getElementById('dishPhoto').files[0];
+let photoUrl = null;
+if (photoFile) {
+  if (!photoFile.type.startsWith('image/')) {
+    alert('Please select a valid image.');
+    return;
+  }
+
+  if (photoFile.size > 5 * 1024 * 1024) {
+    alert('Photo size 5 MB se kam honi chahiye.');
+    return;
+  }
+
+  const filePath = `${restaurantId}/${Date.now()}-${photoFile.name.replace(/[^a-zA-Z0-9.-]/g, '-')}`;
+
+  const { error: uploadError } = await supabaseClient
+    .storage
+    .from('dish-photos')
+    .upload(filePath, photoFile);
+
+  if (uploadError) {
+    alert('Photo upload error: ' + uploadError.message);
+    return;
+  }
+
+  const { data: publicData } = supabaseClient
+    .storage
+    .from('dish-photos')
+    .getPublicUrl(filePath);
+
+  photoUrl = publicData.publicUrl;
+}
+  if (!restaurantId) {
+    alert('Restaurant ID nahi mili. Pehle restaurant select karein.');
+    return;
+  }
+
+  let { data: categoryData, error: categoryError } = await supabaseClient
+    .from('menu_categories')
+    .select('id')
+    .eq('restaurant_id', restaurantId)
+    .eq('name', category)
+    .maybeSingle();
+
+  if (categoryError) {
+    alert('Category check error: ' + categoryError.message);
+    return;
+  }
+
+  if (!categoryData) {
+    const { data, error } = await supabaseClient
+      .from('menu_categories')
+      .insert({
+        restaurant_id: restaurantId,
+        name: category
+      })
+      .select('id')
+      .single();
+
+    if (error) {
+      alert('Category save error: ' + error.message);
+      return;
+    }
+
+    categoryData = data;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('menu_items')
+    .insert({
+      restaurant_id: restaurantId,
+      category_id: categoryData.id,
+      name: name,
+      price: price,
+      food_type: type,
+      available: available,
+      photo_url: photoUrl
+    })
+    .select()
+    .single();
+
+  if (error) {
+    alert('Dish save error: ' + error.message);
+    return;
+  }
+
+  dishes.push({
+    id: data.id,
+    name: name,
+    price: price,
+    category: category,
+    type: type,
+    available: available ? 'Available' : 'Out of Stock',
+    photoUrl: photoUrl
+  });
+
+  saveAll();
+  renderDishes();
+
+  document.getElementById('dishName').value = '';
+  document.getElementById('dishPrice').value = '';
+
+  alert('Dish successfully database mein save ho gayi!');
+}
+
+function renderDishes() {
+  let box = document.getElementById('dishList');
+
+  box.innerHTML = dishes.length ? '' : '<p>No menu items added yet.</p>';
+
+  dishes.forEach(d => {
+    box.innerHTML += `
+      <div class="card">
+        ${d.photoUrl ? `
+          <img src="${escapeHTML(d.photoUrl)}"
+               alt="${escapeHTML(d.name)}"
+               style="width:100%; max-width:220px; height:150px; object-fit:cover; border-radius:10px; margin-bottom:10px;">
+        ` : ''}
+
+        <br>
+        <b>${escapeHTML(d.name)}</b> — ₹${d.price}
+        <br>
+        <span class="small">
+          ${escapeHTML(d.category || '')} | ${escapeHTML(d.type || '')} | ${escapeHTML(d.available || '')}
+        </span>
+        <br>
+        <button class="secondary" onclick="deleteDish('${String(d.id)}')">
+          Delete
+        </button>
+        <button class="secondary" onclick="editDish('${String(d.id)}')">
+          Edit
+        </button>
+      </div>
+    `;
+  });
+}
+
+async function deleteDish(id) {
+  if (!confirm('Is dish ko delete karna hai?')) return;
+
+  const restaurantId = localStorage.getItem('fb_restaurant_id');
+
+  // Supabase se delete sirf UUID wali dishes ko karein
+  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
+
+  if (isUUID) {
+    const { error } = await supabaseClient
+      .from('menu_items')
+      .delete()
+      .eq('id', id)
+      .eq('restaurant_id', restaurantId);
+
+    if (error) {
+      alert('Dish delete error: ' + error.message);
+      return;
+    }
+  }
+
+  dishes = dishes.filter(d => String(d.id) !== String(id));
+  saveAll();
+  renderDishes();
+}
+async function loadDishesFromDatabase() {
+  const restaurantId = localStorage.getItem('fb_restaurant_id');
+
+  if (!restaurantId) {
+    alert('Restaurant ID nahi mili.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('menu_items')
+    .select('id, name, price, food_type, available, photo_url, menu_categories(name)')
+    .eq('restaurant_id', restaurantId);
+
+  if (error) {
+    alert('Menu load error: ' + error.message);
+    return;
+  }
+
+  dishes = data.map(item => ({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    category: item.menu_categories?.name || 'General',
+    type: item.food_type,
+    available: item.available ? 'Available' : 'Out of Stock',
+    photoUrl: item.photo_url || null
+  }));
+
+  saveAll();
+  renderDishes();
+}
+let editingDishId = null;
+
+function editDish(id) {
+  const dish = dishes.find(d => String(d.id) === String(id));
+
+  if (!dish) {
+    alert('Dish nahi mili.');
+    return;
+  }
+
+  editingDishId = id;
+
+  document.getElementById('editDishName').value = dish.name || '';
+  document.getElementById('editDishPrice').value = dish.price || '';
+  document.getElementById('editDishCategory').value = dish.category || 'General';
+  document.getElementById('editDishType').value =
+    (dish.type || 'veg').toLowerCase().replace('-', '');
+  document.getElementById('editDishAvailable').value =
+    dish.available || 'Available';
+
+  document.getElementById('editDishModal').style.display = 'flex';
+}
+
+function closeDishModal() {
+  document.getElementById('editDishModal').style.display = 'none';
+  editingDishId = null;
+}
+
+async function saveDishChanges() {
+  if (editingDishId === null) return;
+
+  const name = document.getElementById('editDishName').value.trim();
+  const price = Number(document.getElementById('editDishPrice').value);
+  const category = document.getElementById('editDishCategory').value.trim() || 'General';
+  const type = document.getElementById('editDishType').value;
+  const availableText = document.getElementById('editDishAvailable').value;
+  const available = availableText === 'Available';
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
+    alert('Valid dish name aur price bhariye.');
+    return;
+  }
+
+  const restaurantId = localStorage.getItem('fb_restaurant_id');
+
+  if (!restaurantId) {
+    alert('Restaurant ID nahi mili.');
+    return;
+  }
+
+  let { data: categoryData, error: categoryError } = await supabaseClient
+    .from('menu_categories')
+    .select('id')
+    .eq('restaurant_id', restaurantId)
+    .eq('name', category)
+    .maybeSingle();
+
+  if (categoryError) {
+    alert('Category check error: ' + categoryError.message);
+    return;
+  }
+
+  if (!categoryData) {
+    const result = await supabaseClient
+      .from('menu_categories')
+      .insert({ restaurant_id: restaurantId, name: category })
+      .select('id')
+      .single();
+
+    if (result.error) {
+      alert('Category save error: ' + result.error.message);
+      return;
+    }
+
+    categoryData = result.data;
+  }
+
+  const { error } = await supabaseClient
+    .from('menu_items')
+    .update({
+      name,
+      price,
+      category_id: categoryData.id,
+      food_type: type,
+      available
+    })
+    .eq('id', editingDishId)
+    .eq('restaurant_id', restaurantId);
+
+  if (error) {
+    alert('Dish update error: ' + error.message);
+    return;
+  }
+
+  const dish = dishes.find(d => String(d.id) === String(editingDishId));
+
+  if (dish) {
+    dish.name = name;
+    dish.price = price;
+    dish.category = category;
+    dish.type = type;
+    dish.available = availableText;
+  }
+
+  saveAll();
+  renderDishes();
+  closeDishModal();
+
+  alert('Dish successfully update ho gayi!');
+}
+function addTable(){
+let name=document.getElementById('newTableName').value.trim();
+if(!name){alert('Table name likhiye.');return;}
+if(tables.some(t=>t.name.toLowerCase()===name.toLowerCase())){alert('Ye table pehle se hai.');return;}
+tables.push({id:'FB-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,status:'Available'});
+saveAll();renderTables();document.getElementById('newTableName').value='';
+}
+function changeStatus(id,status){
+let t=tables.find(x=>x.id===id);if(t)t.status=status;
+saveAll();renderTables();
+}
+function removeTable(id){
+if(!confirm('Is table ko delete karna hai?'))return;
+tables=tables.filter(t=>t.id!==id);saveAll();renderTables();
+}
+function renderTables(){
+let grid=document.getElementById('tableGrid');
+grid.innerHTML='';
+let available=tables.filter(t=>t.status==='Available').length;
+document.getElementById('totalTables').textContent=tables.length;
+document.getElementById('availableTables').textContent=available;
+document.getElementById('occupiedTables').textContent=tables.length-available;
+tables.forEach(t=>{
+let card=document.createElement('div');card.className='table-card';
+let heading=document.createElement('h3');heading.textContent=t.name;card.appendChild(heading);
+let status=document.createElement('p');status.textContent=t.status;status.className='tag';card.appendChild(status);
+let qr=document.createElement('div');qr.className='qr';qr.id='qr-'+t.id;card.appendChild(qr);
+let info=document.createElement('div');info.className='small';info.textContent='Table ID: '+t.id;card.appendChild(info);
+let select=document.createElement('select');
+['Available','Occupied','Order in Progress','Preparing','Ready to Serve','Waiting for Bill','Cleaning'].forEach(s=>{let o=document.createElement('option');o.value=s;o.textContent=s;if(t.status===s)o.selected=true;select.appendChild(o);});
+select.onchange=()=>changeStatus(t.id,select.value);card.appendChild(select);
+let download=document.createElement('button');download.className='secondary';download.textContent='Download QR';download.onclick=()=>downloadQR(t.id);card.appendChild(download);
+let del=document.createElement('button');del.className='secondary';del.textContent='Delete Table';del.onclick=()=>removeTable(t.id);card.appendChild(del);
+grid.appendChild(card);
+if(window.QRCode){
+const restaurantId = localStorage.getItem('fb_restaurant_id');
+new QRCode(qr,{
+  text: location.href.split('?')[0] +
+    '?restaurant=' + encodeURIComponent(restaurantId) +
+    '&table=' + encodeURIComponent(t.id),
+  width: 120,
+  height: 120
+});
+}else{qr.textContent='QR library needs internet';}
+});
+}
+function downloadQR(id){
+let img=document.querySelector('#qr-'+CSS.escape(id)+' img');
+if(!img){alert('QR abhi ready nahi hai. Internet check karein.');return;}
+let a=document.createElement('a');a.href=img.src;a.download='FoodBiz-'+id+'.png';a.click();
+}
+function updateDashboard(){
+document.getElementById('dashTables').textContent=tables.length;
+document.getElementById('dashDishes').textContent=dishes.length;
+document.getElementById('dashName').textContent=setup.name||'Not Set';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function addToCart(id){
+let dish=dishes.find(d=>d.id===id);
+if(!dish||dish.available!=='Available')return;
+cart[id]=(cart[id]||0)+1;
+renderCart();
+}
+function changeQty(id,amount){
+cart[id]=(cart[id]||0)+amount;
+if(cart[id]<=0)delete cart[id];
+renderCart();
+}
+function renderCart(){
+let box=document.getElementById('cartItems');
+let ids=Object.keys(cart);
+if(!ids.length){box.textContent='Cart is empty.';document.getElementById('cartTotal').textContent='Total: ₹0';return;}
+let total=0;box.innerHTML='';
+ids.forEach(id=>{
+let d=dishes.find(x=>x.id==id);if(!d)return;
+let qty=cart[id];total+=d.price*qty;
+let row=document.createElement('div');row.className='cart-row';
+let label=document.createElement('span');label.textContent=d.name+' — ₹'+d.price+' × '+qty;
+let controls=document.createElement('span');
+let minus=document.createElement('button');minus.className='secondary';minus.textContent='−';minus.onclick=()=>changeQty(id,-1);
+let plus=document.createElement('button');plus.className='secondary';plus.textContent='+';plus.onclick=()=>changeQty(id,1);
+controls.append(minus,plus);row.append(label,controls);box.appendChild(row);
+});
+document.getElementById('cartTotal').textContent='Total: ₹'+total;
+}
+function placeDemoOrder(){
+if(!Object.keys(cart).length){
+alert('Pehle cart mein dish add karein.');
+return;
+}
+let tableId=new URLSearchParams(location.search).get('table')||'Demo Table';
+let table=tables.find(t=>t.id===tableId);
+let items=Object.entries(cart).map(([id,qty])=>{
+let d=dishes.find(x=>x.id==id);
+return d?{name:d.name,price:d.price,qty}:null;
+}).filter(Boolean);
+let total=items.reduce((sum,item)=>sum+item.price*item.qty,0);
+let orders=getData('fb_orders',[]);
+orders.push({
+id:Date.now(),
+table:table?table.name:tableId,
+tableId:table?table.id:tableId,
+items:items,
+total:total,
+status:'New',
+time:new Date().toLocaleTimeString()
+});
+localStorage.setItem('fb_orders',JSON.stringify(orders));
+cart={};
+renderCart();
+document.getElementById('orderMessage').textContent='Your demo order has been submitted!';
+alert('Demo order submitted successfully!');
+}
+function openCustomer(tableId){
+let table=tables.find(t=>t.id===tableId);
+if(!table){document.getElementById('customerTitle').textContent='Table not found';document.getElementById('customerTable').textContent='Please ask restaurant staff for help.';}
+else{
+document.getElementById('customerTitle').textContent=setup.name||'Welcome to our Restaurant';
+document.getElementById('customerRestaurant').textContent=setup.name||'Restaurant Menu';
+document.getElementById('customerTable').textContent='Your table: '+table.name;
+}
+document.body.classList.add('customer');
+document.getElementById('adminNav').style.display='none';
+document.getElementById('adminMain').style.display='none';
+document.getElementById('customerPage').style.display='block';
+let box=document.getElementById('customerMenu');box.innerHTML='';
+let available=dishes.filter(d=>d.available==='Available');
+if(!available.length)box.innerHTML='<p>No dishes available yet. Please ask staff.</p>';
+available.forEach(d=>{
+let card=document.createElement('div');card.className='dish-card';
+let name=document.createElement('h3');name.textContent=d.name;
+let category=document.createElement('p');category.textContent=(d.category||'')+' • '+d.type;
+let price=document.createElement('p');price.className='price';price.textContent='₹'+d.price;
+let add=document.createElement('button');add.className='action';add.textContent='Add to Cart';add.onclick=()=>addToCart(d.id);
+card.append(name,category,price,add);box.appendChild(card);
+});
+renderCart();
+}
+function loadSetup(){
+document.getElementById('restaurantName').value=setup.name||'';
+document.getElementById('ownerName').value=setup.owner||'';
+document.getElementById('phone').value=setup.phone||'';
+document.getElementById('businessType').value=setup.type||'Restaurant';
+}
+loadSetup();renderDishes();renderTables();updateDashboard();
+renderOrders();
+let tableParam=new URLSearchParams(location.search).get('table');
+if(tableParam)openCustomer(tableParam);
+function renderOrders(){
+let orders=getData('fb_orders',[]);
+let all=document.getElementById('allOrders');
+let kitchen=document.getElementById('kitchenOrders');
+let waiter=document.getElementById('waiterOrders');
+if(!all||!kitchen)return;
+if(waiter)waiter.innerHTML='';
+if(!orders.length){
+all.textContent='No orders yet.';
+kitchen.textContent='No kitchen orders yet.';
+return;
+}
+all.innerHTML='';
+kitchen.innerHTML='';
+orders.slice().reverse().forEach(o=>{
+let items=o.items.map(i=>i.name+' x '+i.qty).join(', ');
+let row=document.createElement('div');
+row.className='card';
+row.innerHTML='<b>Order #'+o.id+'</b><p>Table: '+escapeHTML(o.table)+'</p><p>'+escapeHTML(items)+'</p><b>Total: ₹'+o.total+'</b><p>Status: '+escapeHTML(o.status)+'</p>';
+all.appendChild(row);
+
+let card=document.createElement('div');
+card.className='card';
+card.innerHTML='<h3>Order #'+o.id+'</h3><p>Table: '+escapeHTML(o.table)+'</p><p>'+escapeHTML(items)+'</p><h3>₹'+o.total+'</h3><p>Status: '+escapeHTML(o.status)+'</p>';
+let select=document.createElement('select');
+['New','Preparing','Ready','Served'].forEach(s=>{
+let option=document.createElement('option');
+option.value=s;
+option.textContent=s;
+if(o.status===s)option.selected=true;
+select.appendChild(option);
+});
+select.onchange=()=>{
+let current=getData('fb_orders',[]);
+let found=current.find(x=>x.id===o.id);
+if(found)found.status=select.value;
+localStorage.setItem('fb_orders',JSON.stringify(current));
+renderOrders();
+};
+card.appendChild(select);
+kitchen.appendChild(card);
+if(waiter){
+let waiterCard=document.createElement('div');
+waiterCard.className='card';
+waiterCard.innerHTML='<h3>Order #'+o.id+'</h3><p>Table: '+escapeHTML(o.table)+'</p><p>'+escapeHTML(items)+'</p><b>Status: '+escapeHTML(o.status)+'</b>';
+let billBtn=document.createElement('button');
+billBtn.textContent=o.billRequested?'Bill Requested':'Request Bill';
+billBtn.onclick=()=>{
+let data=getData('fb_orders',[]);
+let found=data.find(x=>x.id===o.id);
+if(found)found.billRequested=true;
+localStorage.setItem('fb_orders',JSON.stringify(data));
+renderOrders();
+};
+waiterCard.appendChild(billBtn);
+
+let paidBtn=document.createElement('button');
+paidBtn.textContent=o.paid?'Cash Received':'Mark Cash Received';
+paidBtn.onclick=()=>{
+let data=getData('fb_orders',[]);
+let found=data.find(x=>x.id===o.id);
+if(found)found.paid=true;
+localStorage.setItem('fb_orders',JSON.stringify(data));
+renderOrders();
+};
+waiterCard.appendChild(paidBtn);
+let clearBtn=document.createElement('button');
+clearBtn.textContent=o.tableCleared?'Table Cleared':'Confirm Table Clear';
+clearBtn.onclick=()=>{
+  let data=getData('fb_orders',[]);
+  let found=data.find(x=>x.id===o.id);
+
+  if(!found) return;
+
+  found.tableCleared=true;
+
+  let tableId=found.tableId;
+  let tableOrders=data.filter(x=>x.tableId===tableId);
+  let allCleared=tableOrders.every(x=>x.tableCleared);
+
+  if(tableId && allCleared){
+    let tableList=getData('fb_tables',[]);
+    let currentTable=tableList.find(t=>t.id===tableId);
+if(currentTable){
+  currentTable.status='Available';
+
+  let appTable=tables.find(t=>t.id===found.tableId);
+  if(appTable){
+    appTable.status='Available';
+  }
+
+  localStorage.setItem('fb_tables',JSON.stringify(tableList));
+  saveAll();
+  renderTables();
+}
+  }
+
+  localStorage.setItem('fb_orders',JSON.stringify(data));
+  renderOrders();
+};
+waiterCard.appendChild(clearBtn);
+waiter.appendChild(waiterCard);
+}
+});
+}
+</script>
+<div id="ownerAuthPanel" style="max-width:420px;margin:30px auto;padding:24px;background:#17152b;color:white;border-radius:15px;">
+  <h2>Food Biz Owner Login</h2>
+
+  <label>Email</label>
+  <input id="ownerEmail" type="email" placeholder="Your email" style="display:block;width:100%;padding:12px;margin:8px 0;">
+
+  <label>Password</label>
+  <input id="ownerPassword" type="password" placeholder="Your password" style="display:block;width:100%;padding:12px;margin:8px 0;">
+
+  <button onclick="ownerLogin()" style="padding:12px;margin:8px 0;">Login</button>
+
+  <hr>
+
+  <h3>Create Restaurant</h3>
+  <input id="restaurantName" placeholder="Restaurant name" style="display:block;width:100%;padding:12px;margin:8px 0;">
+
+  <input id="businessType" placeholder="Business type (e.g. Restaurant)" style="display:block;width:100%;padding:12px;margin:8px 0;">
+
+  <button onclick="createOwnerRestaurant()" style="padding:12px;">Create Restaurant</button>
+
+  <p id="ownerAuthMessage"></p>
+</div>
+
+<script>
+async function ownerLogin() {
+  const email = document.getElementById('ownerEmail').value.trim();
+  const password = document.getElementById('ownerPassword').value;
+  const message = document.getElementById('ownerAuthMessage');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error ? error.message : 'Login successful!';
+}
+
+async function createOwnerRestaurant() {
+  const nameInputs = [...document.querySelectorAll('#restaurantName')];
+  const nameInput = nameInputs.find(el => el.getBoundingClientRect().width > 0);
+
+  const name = nameInput?.value.trim() || '';
+  const type = document.getElementById('businessType')?.value.trim() || '';
+  const message = document.getElementById('ownerAuthMessage');
+
+  if (!name || !type) {
+    message.textContent = 'Please enter restaurant name and business type.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'create_restaurant_with_owner',
+    {
+      p_name: name,
+      p_business_type: type
+    }
+  );
+
+  message.textContent = error
+    ? error.message
+    : 'Restaurant created successfully!';
+}
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    loadDishesFromDatabase();
+  }
+});
+</script>
+<!-- Customer Menu -->
+<section id="customerMenu" style="display:none; background:#fff8ed; color:#222; min-height:100vh; padding:20px;">
+  <h1 id="customerRestaurantName">Restaurant Menu</h1>
+  <p>Welcome! Choose your favourite food.</p>
+  <div id="customerDishList"></div>
+</section>
+</body>
+</html>
