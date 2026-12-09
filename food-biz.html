@@ -773,7 +773,7 @@ async function placeCustomerOrder() {
   const restaurantId = params.get('restaurant');
   const tableCode = params.get('table');
 
-  if (!restaurantId || !tableId) {
+  if (!restaurantId || !tableCode) {
     alert('Restaurant ya table ki jankari nahi mili.');
     return;
   }
