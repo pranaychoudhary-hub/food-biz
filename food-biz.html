@@ -847,7 +847,9 @@ document.getElementById('businessType').value=setup.type||'Restaurant';
 loadSetup();renderDishes();renderTables();updateDashboard();
 renderOrders();
 let tableParam=new URLSearchParams(location.search).get('table');
-if(tableParam)openCustomer(tableParam);
+if(tableParam && !new URLSearchParams(location.search).has('restaurant')) {
+  openCustomer(tableParam);
+}
 function renderOrders(){
 let orders=getData('fb_orders',[]);
 let all=document.getElementById('allOrders');
