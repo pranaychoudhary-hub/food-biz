@@ -1024,9 +1024,61 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   }
 });
 let customerCart = [];
+let customerMenuItems = [];
 
 function addToCart(dishId) {
-  alert('Dish selected: ' + dishId);
+  const dish = customerMenuItems.find(item => item.id === dishId);
+  if (!dish) return;
+
+  const existing = customerCart.find(item => item.id === dishId);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    customerCart.push({
+      id: dish.id,
+      name: dish.name,
+      price: Number(dish.price),
+      quantity: 1
+    });
+  }
+
+  renderCustomerCart();
+}
+
+function renderCustomerCart() {
+  const box = document.getElementById('customerCart');
+  const totalBox = document.getElementById('customerCartTotal');
+
+  let total = 0;
+
+  box.innerHTML = customerCart.map(item => {
+    total += item.price * item.quantity;
+
+    return `
+      <div style="background:white;padding:12px;margin:8px 0;border-radius:8px;">
+        <b>${escapeHTML(item.name)}</b>
+        <p>₹${item.price} × ${item.quantity}</p>
+        <button onclick="changeCartQty('${item.id}', -1)">−</button>
+        <button onclick="changeCartQty('${item.id}', 1)">+</button>
+      </div>
+    `;
+  }).join('') || 'Cart is empty.';
+
+  totalBox.textContent = 'Total: ₹' + total;
+}
+
+function changeCartQty(dishId, change) {
+  const item = customerCart.find(item => item.id === dishId);
+  if (!item) return;
+
+  item.quantity += change;
+
+  if (item.quantity <= 0) {
+    customerCart = customerCart.filter(item => item.id !== dishId);
+  }
+
+  renderCustomerCart();
 }
 async function loadCustomerMenu() {
   const params = new URLSearchParams(window.location.search);
@@ -1060,6 +1112,7 @@ const { data, error } = await supabaseClient.rpc(
   document.getElementById('customerRestaurantName').textContent = data.restaurant.name;
 
   const menu = data.menu || [];
+  customerMenuItems = menu;
 
   box.innerHTML = menu.length ? '' : '<p>Menu abhi available nahi hai.</p>';
 
@@ -1088,6 +1141,11 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1 id="customerRestaurantName">Restaurant Menu</h1>
   <p>Welcome! Choose your favourite food.</p>
   <div id="customerDishList"></div>
+  <div class="card" style="background:white;color:#222;padding:15px;margin-top:20px;">
+  <h2>🛒 Your Cart</h2>
+  <div id="customerCart">Cart is empty.</div>
+  <h3 id="customerCartTotal">Total: ₹0</h3>
+</div>
 </section>
  
 </body>
