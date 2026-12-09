@@ -1038,7 +1038,8 @@ document.getElementById('adminMain').style.display = 'none';
 document.body.classList.add('customer');
 
 document.getElementById('customerMenu').style.display = 'block';
-  const { data, error } = await supabaseClient.rpc(
+document.getElementById('customerMenu').style.cssText += 'display:block !important; width:100% !important; min-height:100vh !important; padding:20px !important; background:#fff8ed !important; color:#222 !important; position:relative !important; z-index:99999 !important;';  
+const { data, error } = await supabaseClient.rpc(
     'get_customer_menu',
     { p_restaurant_id: restaurantId }
   );
