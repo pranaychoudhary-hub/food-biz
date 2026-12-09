@@ -1031,8 +1031,13 @@ async function loadCustomerMenu() {
   if (!restaurantId || !tableId) return;
 
   document.getElementById('ownerAuthPanel').style.display = 'none';
-  document.getElementById('customerMenu').style.display = 'block';
 
+document.getElementById('adminNav').style.display = 'none';
+document.getElementById('adminMain').style.display = 'none';
+
+document.body.classList.add('customer');
+
+document.getElementById('customerMenu').style.display = 'block';
   const { data, error } = await supabaseClient.rpc(
     'get_customer_menu',
     { p_restaurant_id: restaurantId }
