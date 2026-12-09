@@ -1021,6 +1021,51 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     loadDishesFromDatabase();
   }
 });
+async function loadCustomerMenu() {
+  const params = new URLSearchParams(window.location.search);
+  const restaurantId = params.get('restaurant');
+  const tableId = params.get('table');
+
+  if (!restaurantId || !tableId) return;
+
+  document.getElementById('ownerAuthPanel').style.display = 'none';
+  document.getElementById('customerMenu').style.display = 'block';
+
+  const { data, error } = await supabaseClient.rpc(
+    'get_customer_menu',
+    { p_restaurant_id: restaurantId }
+  );
+
+  const box = document.getElementById('customerDishList');
+
+  if (error || !data?.restaurant) {
+    document.getElementById('customerRestaurantName').textContent = 'Restaurant not found';
+    box.textContent = 'Menu load nahi ho saka.';
+    return;
+  }
+
+  document.getElementById('customerRestaurantName').textContent = data.restaurant.name;
+
+  const menu = data.menu || [];
+
+  box.innerHTML = menu.length ? '' : '<p>Menu abhi available nahi hai.</p>';
+
+  menu.forEach(dish => {
+    box.innerHTML += `
+      <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;">
+        ${dish.photo_url ? `<img src="${escapeHTML(dish.photo_url)}" style="width:100%;max-width:220px;height:150px;object-fit:cover;border-radius:8px;">` : ''}
+        <h3>${escapeHTML(dish.name)}</h3>
+        <p>₹${dish.price}</p>
+        <p>${escapeHTML(dish.food_type || '')}</p>
+        <p>${escapeHTML(dish.description || '')}</p>
+      </div>
+    `;
+  });
+}
+
+if (new URLSearchParams(window.location.search).has('restaurant')) {
+  loadCustomerMenu();
+}
 </script>
 <!-- Customer Menu -->
 <section id="customerMenu" style="display:none; background:#fff8ed; color:#222; min-height:100vh; padding:20px;">
@@ -1028,5 +1073,6 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   <p>Welcome! Choose your favourite food.</p>
   <div id="customerDishList"></div>
 </section>
+ 
 </body>
 </html>
