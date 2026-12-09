@@ -1023,6 +1023,11 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     loadDishesFromDatabase();
   }
 });
+let customerCart = [];
+
+function addToCart(dishId) {
+  alert('Dish selected: ' + dishId);
+}
 async function loadCustomerMenu() {
   const params = new URLSearchParams(window.location.search);
   const restaurantId = params.get('restaurant');
@@ -1064,6 +1069,7 @@ const { data, error } = await supabaseClient.rpc(
         ${dish.photo_url ? `<img src="${escapeHTML(dish.photo_url)}" style="width:100%;max-width:220px;height:150px;object-fit:cover;border-radius:8px;">` : ''}
         <h3>${escapeHTML(dish.name)}</h3>
         <p>₹${dish.price}</p>
+        <button onclick="addToCart('${dish.id}')">Add to Cart 🛒</button>
         <p>${escapeHTML(dish.food_type || '')}</p>
         <p>${escapeHTML(dish.description || '')}</p>
       </div>
