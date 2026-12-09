@@ -771,7 +771,7 @@ renderCart();
 async function placeCustomerOrder() {
   const params = new URLSearchParams(window.location.search);
   const restaurantId = params.get('restaurant');
-  const tableId = params.get('table');
+  const tableCode = params.get('table');
 
   if (!restaurantId || !tableId) {
     alert('Restaurant ya table ki jankari nahi mili.');
@@ -792,7 +792,7 @@ async function placeCustomerOrder() {
     'place_customer_order',
     {
       p_restaurant_id: restaurantId,
-      p_table_id: tableId,
+      p_table_code: tableCode,
       p_items: items
     }
   );
