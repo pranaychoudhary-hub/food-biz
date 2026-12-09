@@ -1065,9 +1065,11 @@ async function loadCustomerMenu() {
   });
 }
 
-if (new URLSearchParams(window.location.search).has('restaurant')) {
-  loadCustomerMenu();
-}
+document.addEventListener('DOMContentLoaded', function () {
+  if (new URLSearchParams(window.location.search).has('restaurant')) {
+    loadCustomerMenu();
+  }
+});
 </script>
 <!-- Customer Menu -->
 <section id="customerMenu" style="display:none; background:#fff8ed; color:#222; min-height:100vh; padding:20px;">
