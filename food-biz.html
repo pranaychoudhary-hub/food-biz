@@ -276,13 +276,7 @@ td,th{padding:12px;border-bottom:1px solid #34364a;text-align:left}
 </div>
 <div class="table-grid" id="tableGrid"></div>
 </section>
-<section id="orders" class="section">
-<h1>Restaurant Orders</h1>
-<div class="card">
-<h3>All Orders</h3>
-<div id="allOrders">No orders yet.</div>
-</div>
-</section>
+
 
 <section id="kitchen" class="section">
 <h1>Kitchen Dashboard</h1>
@@ -528,6 +522,37 @@ function renderDishes() {
         <button class="secondary" onclick="editDish('${String(d.id)}')">
           Edit
         </button>
+      </div>
+    `;
+  });
+}
+async function loadOwnerOrders() {
+  const restaurantId = localStorage.getItem('fb_restaurant_id');
+  const box = document.getElementById('allOrders');
+
+  if (!restaurantId || !box) return;
+
+  const { data, error } = await supabaseClient
+    .from('orders')
+    .select('id, table_id, order_status, total, created_at')
+    .eq('restaurant_id', restaurantId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Orders load nahi hue: ' + error.message;
+    return;
+  }
+
+  box.innerHTML = data.length ? '' : '<p>Abhi koi order nahi hai.</p>';
+
+  data.forEach(order => {
+    box.innerHTML += `
+      <div class="card">
+        <b>Order:</b> ${escapeHTML(order.id)}<br>
+        <b>Table ID:</b> ${escapeHTML(order.table_id)}<br>
+        <b>Status:</b> ${escapeHTML(order.order_status)}<br>
+        <b>Total:</b> ₹${order.total}<br>
+        <b>Time:</b> ${new Date(order.created_at).toLocaleString()}
       </div>
     `;
   });
@@ -1004,9 +1029,30 @@ waiter.appendChild(waiterCard);
   <input id="ownerPassword" type="password" placeholder="Your password" style="display:block;width:100%;padding:12px;margin:8px 0;">
 
   <button onclick="ownerLogin()" style="padding:12px;margin:8px 0;">Login</button>
-
+<button onclick="sendPasswordReset()" style="padding:12px;margin:8px 0;">
+  Forgot Password?
+</button>
   <hr>
+async function sendPasswordReset() {
+  const email = document.getElementById('ownerEmail').value.trim();
+  const message = document.getElementById('ownerAuthMessage');
 
+  if (!email) {
+    message.textContent = 'Please enter your email first.';
+    return;
+  }
+
+  const redirectUrl = window.location.origin + window.location.pathname;
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    email,
+    { redirectTo: redirectUrl }
+  );
+
+  message.textContent = error
+    ? 'Reset email error: ' + error.message
+    : 'Password reset email sent. Please check your inbox.';
+}
   <h3>Create Restaurant</h3>
   <input id="restaurantName" placeholder="Restaurant name" style="display:block;width:100%;padding:12px;margin:8px 0;">
 
