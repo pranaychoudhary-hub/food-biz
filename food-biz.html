@@ -1033,26 +1033,7 @@ waiter.appendChild(waiterCard);
   Forgot Password?
 </button>
   <hr>
-async function sendPasswordReset() {
-  const email = document.getElementById('ownerEmail').value.trim();
-  const message = document.getElementById('ownerAuthMessage');
 
-  if (!email) {
-    message.textContent = 'Please enter your email first.';
-    return;
-  }
-
-  const redirectUrl = window.location.origin + window.location.pathname;
-
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(
-    email,
-    { redirectTo: redirectUrl }
-  );
-
-  message.textContent = error
-    ? 'Reset email error: ' + error.message
-    : 'Password reset email sent. Please check your inbox.';
-}
   <h3>Create Restaurant</h3>
   <input id="restaurantName" placeholder="Restaurant name" style="display:block;width:100%;padding:12px;margin:8px 0;">
 
@@ -1075,6 +1056,26 @@ async function ownerLogin() {
   });
 
   message.textContent = error ? error.message : 'Login successful!';
+}
+async function sendPasswordReset() {
+  const email = document.getElementById('ownerEmail').value.trim();
+  const message = document.getElementById('ownerAuthMessage');
+
+  if (!email) {
+    message.textContent = 'Please enter your email first.';
+    return;
+  }
+
+  const redirectUrl = window.location.origin + window.location.pathname;
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    email,
+    { redirectTo: redirectUrl }
+  );
+
+  message.textContent = error
+    ? 'Reset email error: ' + error.message
+    : 'Password reset email sent. Please check your inbox.';
 }
 
 async function createOwnerRestaurant() {
